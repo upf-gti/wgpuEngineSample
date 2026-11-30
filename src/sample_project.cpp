@@ -1,7 +1,7 @@
 #include  "config_structs.h"
 
 #include "core/managers/simulation/simulation_manager.h"
-#include "core/managers/render/render_storage.h"
+#include "core/managers/render/storage/render_storage.h"
 #include "core/managers/render/render_manager.h"
 #include "core/managers/xr/xr_manager.h"
 
@@ -21,6 +21,7 @@ void engine_post_initialize()
 
     {
         EditorCamera3D* editor_camera = new EditorCamera3D();
+        editor_camera->set_name("Camera");
         editor_camera->set_perspective(glm::radians(45.0f), RenderManager::get_singleton()->get_render_width() / static_cast<float>(RenderManager::get_singleton()->get_render_height()), 0.01f, 1000.0f);
         editor_camera->look_at(glm::vec3(-3.0f, 3.0, -3.0f), glm::vec3(0.0f), glm::vec3(0.0f, 1.0f, 0.0f));
         main_scene->add_node(editor_camera);
@@ -69,13 +70,17 @@ void engine_post_initialize()
 
 void engine_render()
 {
-    //Engine::get_instance()->render_default_gui();
+
 }
 
 void get_engine_config(sEngineConfig& out_config)
 {
     out_config.window_width = 1280;
     out_config.window_height = 720;
+
+    // Needed for some Gaussian Splatting scenes
+    out_config.render_config.required_limits.maxBufferSize = 2147483648;
+    out_config.render_config.required_limits.maxStorageBufferBindingSize = 2147483648;
 
     // Optional callbacks
     out_config.engine_post_initialize = engine_post_initialize;
