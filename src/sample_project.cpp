@@ -4,6 +4,8 @@
 #include "core/managers/render/storage/render_storage.h"
 #include "core/managers/render/render_manager.h"
 #include "core/managers/xr/xr_manager.h"
+#include "core/managers/fs/file_system_manager.h"
+#include "core/managers/debug/debug_manager.h"
 
 #include "scene/main/scene.h"
 #include "scene/3d/mesh_instance_3d.h"
@@ -17,6 +19,16 @@
 
 void engine_post_initialize()
 {
+    FILE_SYSTEM_MANAGER->add_folder_watcher({ WGPUENGINE_FOLDER + std::string("/data/shaders/") }, [](FW::WatchID id, const FW::String& dir, const FW::String& filename, FW::Action action) {
+        switch (action) {
+        case FW::Action::Modified:
+            LOG_INFO("Shader modified: {}/{}", dir, filename);
+            RenderStorage::get_singleton()->reload_engine_shader(dir + filename);
+            break;
+        }
+        },
+        true);
+
     Scene* main_scene = SimulationManager::get_singleton()->get_main_scene();
 
     {
